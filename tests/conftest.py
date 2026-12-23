@@ -71,3 +71,15 @@ def index(notes_root: Path, tmp_path: Path) -> Iterator[NoteIndex]:
     note_index.rebuild(notes, notes_root)
     yield note_index
     note_index.close()
+
+
+@pytest.fixture
+def build_index() -> Callable[[Path, Path], NoteIndex]:
+    def _build(root: Path, db_path: Path) -> NoteIndex:
+        notes, errors = scan_notes(root)
+        assert not errors
+        note_index = NoteIndex(db_path, create=True)
+        note_index.rebuild(notes, root)
+        return note_index
+
+    return _build
