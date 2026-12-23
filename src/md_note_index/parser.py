@@ -18,14 +18,14 @@ _CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 _WORD_RE = re.compile(r"[A-Za-z0-9_]+")
 
 
-def split_front_matter(text: str) -> tuple[dict[str, Any], str]:
-    """Split optional YAML front matter from Markdown text."""
+def split_front_matter_with_offset(text: str) -> tuple[dict[str, Any], str, int]:
+    """Split front matter and return the number of removed lines."""
     if text.startswith("\ufeff"):
         text = text[1:]
 
     lines = text.splitlines(keepends=True)
     if not lines or lines[0].strip() != "---":
-        return {}, text
+        return {}, text, 0
 
     for index in range(1, len(lines)):
         if lines[index].strip() in {"---", "..."}:
@@ -44,9 +44,15 @@ def split_front_matter(text: str) -> tuple[dict[str, Any], str]:
                 data = {}
             if not isinstance(data, dict):
                 raise FrontMatterError("Front matter must be a mapping")
-            return data, body
+            return data, body, index + 1
 
     raise FrontMatterError("Unclosed YAML front matter")
+
+
+def split_front_matter(text: str) -> tuple[dict[str, Any], str]:
+    """Split optional YAML front matter from Markdown text."""
+    metadata, body, _ = split_front_matter_with_offset(text)
+    return metadata, body
 
 
 def normalize_tags(value: Any) -> tuple[str, ...]:
@@ -118,20 +124,25 @@ def resolve_link(source_path: str, raw_target: str) -> tuple[str | None, str | N
 def _extract_links(
     tokens: list[Token],
     source_path: str,
+    line_offset: int = 0,
 ) -> tuple[list[Heading], list[Link], int]:
     headings: list[Heading] = []
     links: list[Link] = []
     word_count = 0
     seen_slugs: dict[str, int] = {}
-    current_line = 1
+    current_line = 1 + line_offset
 
     for index, token in enumerate(tokens):
         if token.map is not None:
-            current_line = token.map[0] + 1
+            current_line = token.map[0] + 1 + line_offset
 
         if token.type == "heading_open":
             level = int(token.tag[1])
-            line = token.map[0] + 1 if token.map else current_line
+            line = (
+                token.map[0] + 1 + line_offset
+                if token.map
+                else current_line
+            )
             inline = tokens[index + 1] if index + 1 < len(tokens) else None
             if inline is not None and inline.type == "inline":
                 text = _inline_text(inline)
@@ -144,7 +155,11 @@ def _extract_links(
         if token.type != "inline":
             continue
 
-        line = token.map[0] + 1 if token.map else current_line
+        line = (
+            token.map[0] + 1 + line_offset
+            if token.map
+            else current_line
+        )
         for child in token.children or []:
             if child.type == "text":
                 word_count += count_words(child.content)
@@ -205,11 +220,15 @@ def _extract_title(
 def parse_note(path: Path, root: Path) -> Note:
     """Parse a Markdown note from disk."""
     text = path.read_text(encoding="utf-8-sig")
-    metadata, body = split_front_matter(text)
+    metadata, body, line_offset = split_front_matter_with_offset(text)
     tokens = _MARKDOWN.parse(body)
     relative_path = path.relative_to(root).as_posix()
 
-    headings, links, word_count = _extract_links(tokens, relative_path)
+    headings, links, word_count = _extract_links(
+        tokens,
+        relative_path,
+        line_offset,
+    )
     title = _extract_title(metadata, headings, path.stem)
     tags = normalize_tags(metadata.get("tags"))
 

@@ -210,6 +210,19 @@ def test_parse_note_records_link_and_heading_lines(tmp_path: Path) -> None:
     assert note.links[0].line == 3
 
 
+def test_parse_note_line_numbers_include_front_matter(tmp_path: Path) -> None:
+    note_path = tmp_path / "note.md"
+    note_path.write_text(
+        "---\ntitle: Test\n---\n# Heading\n\n[link](other.md)\n",
+        encoding="utf-8",
+    )
+
+    note = parse_note(note_path, tmp_path)
+
+    assert note.headings[0].line == 4
+    assert note.links[0].line == 6
+
+
 def test_parse_note_heading_text_strips_inline_markup(tmp_path: Path) -> None:
     note_path = tmp_path / "note.md"
     note_path.write_text("# **Bold** and `code` heading\n", encoding="utf-8")
