@@ -7,7 +7,10 @@ authors = [
     { name = "梦起 薛", email = "2980353512@qq.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "markdown-it-py>=4.4.0",
+    "pyyaml>=6.0.5",
+]
 
 [project.scripts]
 md-note-index = "md_note_index:main"
@@ -15,3 +18,9 @@ md-note-index = "md_note_index:main"
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+]
