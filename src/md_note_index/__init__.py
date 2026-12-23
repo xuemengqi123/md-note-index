@@ -1,2 +1,4 @@
-def main() -> None:
-    print("Hello from md-note-index!")
+from .cli import main
+from .version import __version__
+
+__all__ = ["main", "__version__"]
