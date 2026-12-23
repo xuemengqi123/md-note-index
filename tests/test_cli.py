@@ -165,9 +165,7 @@ def test_cli_search_no_matches(
     index: NoteIndex,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    code = main(
-        ["search", "does-not-exist", "--db", str(index.db_path)]
-    )
+    code = main(["search", "does-not-exist", "--db", str(index.db_path)])
     captured = capsys.readouterr()
 
     assert code == 0

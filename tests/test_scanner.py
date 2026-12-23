@@ -23,8 +23,7 @@ def test_iter_markdown_files_skips_hidden_and_non_markdown(tmp_path: Path) -> No
     (node_modules / "d.md").write_text("# D\n", encoding="utf-8")
 
     names = sorted(
-        path.relative_to(tmp_path).as_posix()
-        for path in iter_markdown_files(tmp_path)
+        path.relative_to(tmp_path).as_posix() for path in iter_markdown_files(tmp_path)
     )
 
     assert names == ["UPPER.MD", "a.md", "sub/b.md"]

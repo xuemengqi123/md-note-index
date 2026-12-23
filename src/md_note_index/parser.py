@@ -101,7 +101,9 @@ def _inline_text(token: Token) -> str:
     return "".join(parts).strip()
 
 
-def resolve_link(source_path: str, raw_target: str) -> tuple[str | None, str | None, bool]:
+def resolve_link(
+    source_path: str, raw_target: str
+) -> tuple[str | None, str | None, bool]:
     raw = raw_target.strip()
     parts = urlsplit(raw)
     if parts.scheme or raw.startswith("//"):
@@ -138,11 +140,7 @@ def _extract_links(
 
         if token.type == "heading_open":
             level = int(token.tag[1])
-            line = (
-                token.map[0] + 1 + line_offset
-                if token.map
-                else current_line
-            )
+            line = token.map[0] + 1 + line_offset if token.map else current_line
             inline = tokens[index + 1] if index + 1 < len(tokens) else None
             if inline is not None and inline.type == "inline":
                 text = _inline_text(inline)
@@ -155,11 +153,7 @@ def _extract_links(
         if token.type != "inline":
             continue
 
-        line = (
-            token.map[0] + 1 + line_offset
-            if token.map
-            else current_line
-        )
+        line = token.map[0] + 1 + line_offset if token.map else current_line
         for child in token.children or []:
             if child.type == "text":
                 word_count += count_words(child.content)

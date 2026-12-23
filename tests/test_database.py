@@ -90,9 +90,7 @@ def test_search_notes(index: NoteIndex) -> None:
     assert "SQLite" in sqlite_results[0].snippet
     assert sqlite_results[0].tags == ("project", "python")
 
-    assert [result.path for result in index.search_notes("needle")] == [
-        "sub/gamma.md"
-    ]
+    assert [result.path for result in index.search_notes("needle")] == ["sub/gamma.md"]
     assert [result.path for result in index.search_notes("Gamma Note")] == [
         "sub/gamma.md"
     ]
@@ -216,10 +214,7 @@ def test_heading_slugs_for_note_without_headings(
 def test_all_links(index: NoteIndex) -> None:
     rows = index.all_links()
 
-    assert [
-        (row.source_path, row.raw, row.is_external, row.kind)
-        for row in rows
-    ] == [
+    assert [(row.source_path, row.raw, row.is_external, row.kind) for row in rows] == [
         ("alpha.md", "beta.md", False, "link"),
         ("alpha.md", "https://example.com", True, "link"),
         ("beta.md", "alpha.md", False, "link"),

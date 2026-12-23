@@ -246,9 +246,7 @@ class NoteIndex:
             )
 
     def get_root(self) -> Path | None:
-        row = self._conn.execute(
-            "SELECT value FROM meta WHERE key = 'root'"
-        ).fetchone()
+        row = self._conn.execute("SELECT value FROM meta WHERE key = 'root'").fetchone()
         if row is None:
             return None
         return Path(row["value"])
@@ -464,17 +462,13 @@ class NoteIndex:
             "COALESCE(SUM(word_count), 0) AS word_count "
             "FROM notes"
         ).fetchone()
-        link_count = int(
-            self._conn.execute("SELECT COUNT(*) FROM links").fetchone()[0]
-        )
+        link_count = int(self._conn.execute("SELECT COUNT(*) FROM links").fetchone()[0])
         external_link_count = int(
             self._conn.execute(
                 "SELECT COUNT(*) FROM links WHERE is_external = 1"
             ).fetchone()[0]
         )
-        tag_count = int(
-            self._conn.execute("SELECT COUNT(*) FROM tags").fetchone()[0]
-        )
+        tag_count = int(self._conn.execute("SELECT COUNT(*) FROM tags").fetchone()[0])
         tag_rows = self._conn.execute(
             "SELECT t.name, COUNT(nt.note_id) AS count "
             "FROM tags t "
@@ -483,8 +477,7 @@ class NoteIndex:
             "ORDER BY count DESC, t.name"
         ).fetchall()
         tags = tuple(
-            TagCount(name=row["name"], count=int(row["count"]))
-            for row in tag_rows
+            TagCount(name=row["name"], count=int(row["count"])) for row in tag_rows
         )
         return Stats(
             note_count=int(notes_row["note_count"]),

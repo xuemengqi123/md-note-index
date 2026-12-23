@@ -112,10 +112,7 @@ def _handle_check(args: argparse.Namespace) -> int:
         return 0
 
     for issue in report.issues:
-        print(
-            f"{issue.source_path}:{issue.line}: "
-            f"{issue.raw_target} ({issue.reason})"
-        )
+        print(f"{issue.source_path}:{issue.line}: {issue.raw_target} ({issue.reason})")
     print(f"Found {len(report.issues)} broken link(s).")
     return 1
 
