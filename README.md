@@ -39,6 +39,16 @@ uv sync
 uv run md-note-index --version
 ```
 
+Install as a uv tool so the command can be used from any notes folder:
+
+```bash
+uv tool install .
+md-note-index --version
+```
+
+If `md-note-index` is not found after installation, run `uv tool update-shell`
+and restart the terminal so the uv tool binary directory is on `PATH`.
+
 Build and install the wheel:
 
 ```bash
@@ -51,12 +61,13 @@ Prebuilt wheel and source distributions are also attached to
 
 ## Quick start
 
-Run the commands from the folder that contains your notes:
+Install the CLI first, for example with `uv tool install .` or by installing the
+Wheel. Then run the commands from the folder that contains your notes:
 
 ```bash
 cd my-notes
-uv run md-note-index index .
-uv run md-note-index list
+md-note-index index .
+md-note-index list
 ```
 
 The index is stored at `.mdnote/index.db` in the current working directory by
